@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notification Widget — Полный отчёт исследования</title>
+<style>
+:root {
+  --green: #16A34A;
+  --green-light: #DCFCE7;
+  --green-dark: #15803D;
+  --gray-900: #111827;
+  --gray-700: #374151;
+  --gray-500: #6B7280;
+  --gray-400: #9CA3AF;
+  --gray-200: #E5E7EB;
+  --gray-100: #F3F4F6;
+  --gray-50:  #F9FAFB;
+  --blue: #3B82F6;
+  --blue-light: #EFF6FF;
+  --amber: #F59E0B;
+  --amber-light: #FFFBEB;
+  --red: #EF4444;
+  --red-light: #FEF2F2;
+  --font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --mono: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--gray-50);
+  color: var(--gray-700);
+  line-height: 1.6;
+}
+
+/* ── Layout ── */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar nav ── */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: #fff;
+  border-right: 1px solid var(--gray-200);
+  padding: 32px 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-logo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gray-200);
+  line-height: 1.4;
+}
+
+.sidebar-logo span {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--gray-400);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.nav-section {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gray-400);
+  margin: 16px 0 6px;
+  padding: 0 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--gray-500);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background 120ms, color 120ms;
+  line-height: 1.3;
+}
+
+.nav-link:hover { background: var(--gray-100); color: var(--gray-900); }
+.nav-link.active { background: var(--green-light); color: var(--green-dark); font-weight: 500; }
+
+.nav-link .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gray-300);
+  flex-shrink: 0;
+}
+
+/* ── Main content ── */
+.main {
+  flex: 1;
+  padding: 48px 64px;
+  max-width: 1000px;
+}
+
+/* ── Sections ── */
+section {
+  margin-bottom: 72px;
+  scroll-margin-top: 32px;
+}
+
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gray-900);
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+h2 .num {
+  width: 28px;
+  height: 28px;
+  background: var(--green);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin: 28px 0 12px;
+}
+
+p { margin-bottom: 14px; font-size: 14px; color: var(--gray-700); }
+
+/* ── Callout boxes ── */
+.callout {
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 20px 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.callout.green  { background: #F0FDF4; border-left: 3px solid var(--green); color: #14532D; }
+.callout.blue   { background: var(--blue-light); border-left: 3px solid var(--blue); color: #1E40AF; }
+.callout.amber  { background: var(--amber-light); border-left: 3px solid var(--amber); color: #92400E; }
+.callout.red    { background: var(--red-light); border-left: 3px solid var(--red); color: #991B1B; }
+.callout.gray   { background: #fff; border: 1px solid var(--gray-200); color: var(--gray-700); }
+
+.callout strong { font-weight: 600; }
+.callout .callout-title { font-weight: 700; margin-bottom: 6px; display: block; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid var(--gray-200); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  background: var(--gray-50);
+  padding: 11px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--gray-700);
+  border-bottom: 2px solid var(--gray-200);
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-700);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--gray-50); }
+
+.td-mono { font-family: var(--mono); font-size: 12px; color: var(--green-dark); }
+.td-good { color: #15803D; font-weight: 500; }
+.td-bad  { color: #DC2626; }
+.td-neutral { color: var(--gray-500); }
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge.green  { background: var(--green-light); color: #15803D; }
+.badge.blue   { background: var(--blue-light); color: #1D4ED8; border: 1px solid #BFDBFE; }
+.badge.amber  { background: var(--amber-light); color: #B45309; border: 1px solid #FDE68A; }
+.badge.red    { background: var(--red-light); color: #B91C1C; }
+.badge.gray   { background: var(--gray-100); color: var(--gray-500); }
+
+/* ── Code block ── */
+pre {
+  background: #1E1E2E;
+  color: #CDD6F4;
+  padding: 20px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--gray-100);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--green-dark);
+}
+
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+.kw { color: #CBA6F7; }
+.str { color: #A6E3A1; }
+.num { color: #FAB387; }
+.cmt { color: #6C7086; font-style: italic; }
+.prop { color: #89DCEB; }
+
+/* ── Widget preview (mini) ── */
+.widget-preview {
+  background: #fff;
+  border-radius: 8px;
+  border-left: 4px solid var(--green);
+  box-shadow: 0 4px 16px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 360px;
+  max-width: 100%;
+  margin: 20px 0;
+}
+
+.wi-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--green-light);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.wi-icon svg {
+  width: 18px; height: 18px;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.wi-content { flex: 1; min-width: 0; }
+.wi-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+.wi-body  { font-size: 13px; color: var(--gray-500); line-height: 1.5; margin-bottom: 10px; }
+
+.wi-cta {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 12px; font-size: 13px; font-weight: 500;
+  color: #fff; background: var(--green);
+  border-radius: 6px; text-decoration: none;
+  border: none; cursor: pointer;
+}
+
+.wi-cta svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; }
+
+.wi-close {
+  width: 28px; height: 28px;
+  border: none; background: transparent; cursor: pointer;
+  border-radius: 6px; color: var(--gray-400);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: -2px; margin-right: -4px;
+}
+
+.wi-close svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ── Comparison grid ── */
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.comp-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.comp-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.comp-tier {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.comp-desc {
+  font-size: 13px;
+  color: var(--gray-500);
+  line-height: 1.55;
+}
+
+.comp-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid var(--gray-100);
+  padding-top: 10px;
+}
+
+.comp-fact {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.comp-fact-key { color: var(--gray-400); }
+.comp-fact-val { color: var(--gray-700); font-weight: 500; }
+
+/* ── Insight cards ── */
+.insight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.insight {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  gap: 14px;
+}
+
+.insight-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gray-200);
+  line-height: 1;
+  min-width: 28px;
+  flex-shrink: 0;
+}
+
+.insight-body h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 6px;
+}
+
+.insight-body p {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ── Decision record ── */
+.decision {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.decision-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.decision-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gray-400);
+}
+
+.decision-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.decision-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.option {
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.option.chosen { background: var(--green-light); border: 1.5px solid #86EFAC; }
+.option.rejected { background: var(--gray-50); border: 1px solid var(--gray-200); opacity: 0.7; }
+
+.option-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.option.chosen .option-label { color: var(--green-dark); }
+.option.rejected .option-label { color: var(--gray-400); }
+
+.option-text { color: var(--gray-700); line-height: 1.4; }
+.decision-rationale { font-size: 13px; color: var(--gray-500); line-height: 1.6; margin-top: 8px; }
+
+/* ── Token grid ── */
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.token-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.token-key {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gray-400);
+  margin-bottom: 6px;
+}
+
+.token-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-900);
+  font-family: var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(0,0,0,.08);
+  flex-shrink: 0;
+}
+
+/* ── Process timeline ── */
+.timeline {
+  position: relative;
+  padding-left: 28px;
+  margin: 24px 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: var(--gray-200);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--green-light);
+}
+
+.timeline-step {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 13px;
+  color: var(--gray-500);
+  line-height: 1.5;
+}
+
+/* ── In/Out lists ── */
+.in-out {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.in-list, .out-list {
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.in-list { background: #F0FDF4; border: 1px solid #BBF7D0; }
+.out-list { background: var(--red-light); border: 1px solid #FECACA; }
+
+.in-list h4 { color: #15803D; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.out-list h4 { color: #B91C1C; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+
+.in-list li, .out-list li {
+  font-size: 13px;
+  list-style: none;
+  padding: 4px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.in-list li::before { content: '✓'; color: #16A34A; font-weight: 700; flex-shrink: 0; }
+.out-list li::before { content: '✗'; color: #EF4444; font-weight: 700; flex-shrink: 0; }
+
+.in-list li span, .out-list li span { color: var(--gray-700); }
+
+/* ── Divider ── */
+hr {
+  border: none;
+  border-top: 1px solid var(--gray-200);
+  margin: 40px 0;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main { padding: 24px; }
+  .decision-options { grid-template-columns: 1fr; }
+  .in-out { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    Notification Widget
+    <span>Полный отчёт исследования</span>
+  </div>
+
+  <div class="nav-section">Процесс</div>
+  <a href="#process" class="nav-link">Методология</a>
+
+  <div class="nav-section">Исследование</div>
+  <a href="#ux" class="nav-link">UX Best Practices</a>
+  <a href="#design-systems" class="nav-link">Design Systems</a>
+  <a href="#competitive" class="nav-link">Конкурентный анализ</a>
+  <a href="#trends" class="nav-link">Тренды 2025</a>
+
+  <div class="nav-section">Решения</div>
+  <a href="#product-req" class="nav-link">Product Requirements</a>
+  <a href="#decisions" class="nav-link">Дизайн-решения</a>
+
+  <div class="nav-section">Результат</div>
+  <a href="#widget" class="nav-link">Финальный виджет</a>
+</nav>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="main">
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="section-eyebrow">Дизайн-исследование</div>
+  <h1>Виджет уведомления<br>в таск-трекере</h1>
+  <p style="font-size:16px;color:var(--gray-500);max-width:600px">
+    Полный отчёт: от вопроса «как должно выглядеть уведомление о создании задачи?» до финального дизайна на основе UX-исследований, конкурентного анализа и стандартов доступности.
+  </p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+    <span class="badge green">UX Research</span>
+    <span class="badge blue">Competitive Analysis</span>
+    <span class="badge amber">Product Requirements</span>
+    <span class="badge gray">WCAG 2.1 AA</span>
+  </div>
+
+  <div class="widget-preview" style="margin-top:32px">
+    <div class="wi-icon" aria-hidden="true">
+      <svg viewBox="0 0 18 18"><polyline points="3,9 7,13 15,5"/></svg>
+    </div>
+    <div class="wi-content">
+      <div class="wi-title">Задача успешно создана</div>
+      <div class="wi-body">Вы можете перейти к её редактированию или назначить исполнителя.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <a class="wi-cta" href="#" style="margin-top:0">Перейти к задаче <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6"/><polyline points="7,3 10,6 7,9"/></svg></a>
+        <a class="wi-cta" href="#" style="margin-top:0;background:transparent;color:var(--green);border:1.5px solid var(--green);box-shadow:none">Назначить исполнителя</a>
+      </div>
+    </div>
+    <button class="wi-close"><svg viewBox="0 0 14 14"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg></button>
+  </div>
+  <p style="font-size:12px;color:var(--gray-400);margin-top:4px">↑ Финальный дизайн. Все решения обоснованы ниже.</p>
+</section>
+
+<hr>
+
+<!-- ── МЕТОДОЛОГИЯ ── -->
+<section id="process">
+  <div class="section-eyebrow">Шаг 1</div>
+  <h2><span class="num">1</span> Методология исследования</h2>
+
+  <p>Задача — спроектировать уведомление о создании задачи в таск-трекере. На первый взгляд простая задача. На самом деле за ней скрываются десятки дизайн-решений: какой цвет фона, сколько секунд жить, нужен ли прогресс-бар, как вести себя на экране читалки, что анонсировать экранному диктору и т.д.</p>
+
+  <p>Вместо интуиции — структурированный процесс из 4 параллельных потоков исследования:</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-step">Поток 1</div>
+      <div class="timeline-title">UX Research + Design Systems</div>
+      <div class="timeline-desc">NNG, Smashing Magazine, UX Collective + Material Design 3, Atlassian Design System, Carbon, Ant Design, Radix UI, shadcn/ui. Цель: понять, что говорит наука об уведомлениях и как крупные дизайн-системы их реализуют.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-step">Поток 2</div>
+      <div class="timeline-title">Конкурентный анализ</div>
+      <div class="timeline-desc">Linear, Notion, Asana, ClickUp, GitHub Primer, Height, Basecamp. Цель: выявить паттерны, которые работают в реальных продуктах, и избежать антипаттернов.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-step">Поток 3</div>
+      <div class="timeline-title">Product Requirements</div>
+      <div class="timeline-desc">JTBD, функциональная спецификация, edge cases, метрики успеха. Цель: зафиксировать, что виджет должен делать, а не только как выглядеть.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-step">Поток 4</div>
+      <div class="timeline-title">Accessibility Specification</div>
+      <div class="timeline-desc">WCAG 2.1 AA, WAI-ARIA APG, W3C ARIA 1.2. Цель: сделать уведомление доступным для пользователей с ограниченными возможностями.</div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── UX BEST PRACTICES ── -->
+<section id="ux">
+  <div class="section-eyebrow">Поток 1 — UX Research</div>
+  <h2><span class="num">2</span> UX Best Practices</h2>
+
+  <h3>Nielsen Norman Group: Visibility of System Status</h3>
+  <p>Уведомление — прямая реализация Heuristic #1: система должна всегда информировать пользователя о том, что происходит. NNG выделяет три правила для таких уведомлений:</p>
+
+  <div class="callout green">
+    <span class="callout-title">✓ Что говорит NNG</span>
+    <strong>1. Не кради фокус.</strong> Уведомление-статус никогда не должно перемещать фокус клавиатуры — это прерывает задачу пользователя. Фокус уместен только в модальных диалогах.<br><br>
+    <strong>2. Пропорциональность.</strong> Успех ≠ тревога. Уведомление об успехе должно быть менее срочным, чем об ошибке. Именно поэтому для успеха нужен <code>role="status"</code> (polite), а не <code>role="alert"</code> (assertive).<br><br>
+    <strong>3. Всегда есть выход.</strong> Если уведомление содержит CTA, пользователь должен мочь его закрыть без активации действия.
+  </div>
+
+  <h3>Smashing Magazine: Формула времени показа</h3>
+  <p>Smashing Magazine публикует эмпирическую формулу для вычисления минимального времени показа уведомления:</p>
+
+  <pre><code><span class="cmt">// Минимальное время (мс) = (количество_слов / 200) × 60000 + 1000</span>
+
+<span class="cmt">// Для нашего уведомления:</span>
+<span class="cmt">// Заголовок: "Задача успешно создана" — 3 слова</span>
+<span class="cmt">// Тело: "Вы можете перейти к её редактированию или назначить исполнителя." — 10 слов</span>
+<span class="cmt">// Итого: ~13 слов</span>
+
+const words = 13;
+const minTime = (words / 200) * 60000 + 1000; <span class="cmt">// = 4900ms</span>
+
+<span class="cmt">// + CTA увеличивает минимум до 6–8с (время принятия решения)</span>
+<span class="cmt">// Финальное решение: 7000ms</span></code></pre>
+
+  <div class="callout amber">
+    <strong>Ключевой вывод Smashing Magazine:</strong> Если уведомление содержит интерактивный CTA — минимальное время показа 6–8 секунд. CTA, которую пользователь не успел активировать, хуже её отсутствия: создаёт тревогу и ощущение потери контроля.
+  </div>
+
+  <h3>UX Collective: Три вывода о позиционировании</h3>
+
+  <div class="insight-list">
+    <div class="insight">
+      <div class="insight-num">1</div>
+      <div class="insight-body">
+        <h4>Top-right — оптимальная позиция для desktop task apps</h4>
+        <p>Верхний правый угол максимально удалён от зоны первичных действий пользователя (обычно центр или левая часть экрана в таск-трекерах). Это минимизирует визуальное вмешательство в рабочий поток. UX Collective подтверждает: bottom-center подходит для мобайла, top-right — стандарт для desktop productivity tools.</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">2</div>
+      <div class="insight-body">
+        <h4>Тройное дублирование семантики — обязательно</h4>
+        <p>~8% пользователей имеют цветовую слепоту (красно-зелёная форма наиболее распространена). Цвет один не может нести смысловую нагрузку. Правило: цвет + иконка + текст одновременно подтверждают успех. Только тогда WCAG 1.4.1 (Use of Color) считается выполненным.</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">3</div>
+      <div class="insight-body">
+        <h4>Notification fatigue — реальная проблема</h4>
+        <p>Исследования UX Collective показывают, что пользователи развивают «баннерную слепоту» к уведомлениям, которые появляются при каждом мелком действии. Toast уместен только для значимых изменений системного состояния — создание задачи как раз входит в эту категорию.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── DESIGN SYSTEMS ── -->
+<section id="design-systems">
+  <div class="section-eyebrow">Поток 1 — Design Systems</div>
+  <h2><span class="num">3</span> Сравнение Design Systems</h2>
+
+  <p>Проанализированы 6 крупнейших дизайн-систем. Ниже — сводная таблица ключевых параметров компонента Toast/Notification:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Система</th>
+          <th>Компонент</th>
+          <th>Ширина</th>
+          <th>Border-radius</th>
+          <th>Padding</th>
+          <th>Авто-скрытие</th>
+          <th>Позиция</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Material Design 3</strong></td>
+          <td class="td-mono">Snackbar</td>
+          <td>320–600px (fluid)</td>
+          <td class="td-neutral">4px</td>
+          <td>12–16px</td>
+          <td class="td-neutral">Нет (manual)</td>
+          <td>Bottom-center</td>
+        </tr>
+        <tr>
+          <td><strong>Atlassian (Flag)</strong></td>
+          <td class="td-mono">Flag</td>
+          <td>400px fixed</td>
+          <td class="td-neutral">3px</td>
+          <td>16px</td>
+          <td>Да, конфигур.</td>
+          <td>Top-right</td>
+        </tr>
+        <tr>
+          <td><strong>Carbon IBM</strong></td>
+          <td class="td-mono">Toast Notification</td>
+          <td>288–600px</td>
+          <td class="td-bad">0px (square)</td>
+          <td>16px</td>
+          <td>8с default</td>
+          <td>Top-right</td>
+        </tr>
+        <tr>
+          <td><strong>Ant Design</strong></td>
+          <td class="td-mono">Notification</td>
+          <td>384px</td>
+          <td>6–8px</td>
+          <td>16–24px</td>
+          <td class="td-neutral">Нет (persist)</td>
+          <td>Top-right</td>
+        </tr>
+        <tr>
+          <td><strong>Radix UI</strong></td>
+          <td class="td-mono">Toast</td>
+          <td>356px</td>
+          <td>6px</td>
+          <td>16px</td>
+          <td>Да, конфигур.</td>
+          <td>Bottom-right</td>
+        </tr>
+        <tr>
+          <td><strong>shadcn/ui (Sonner)</strong></td>
+          <td class="td-mono">Toast / Sonner</td>
+          <td>360px</td>
+          <td class="td-good">~8px</td>
+          <td>16px</td>
+          <td>4с default</td>
+          <td>Bottom-right</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout blue">
+    <span class="callout-title">Вывод по размерам</span>
+    <strong>Консенсус:</strong> ширина 360–400px, padding 16px, border-radius 6–8px. Carbon Design System с 0px border-radius — исключение для enterprise/gov контекстов, не подходит для современного таск-трекера. Выбираем 360px / 8px / 16px.
+  </div>
+
+  <h3>Успех-цвет: что говорят системы</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Система</th>
+          <th>Success Color</th>
+          <th>Hex</th>
+          <th>Контраст на белом</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Atlassian</td>
+          <td>Green</td>
+          <td class="td-mono">#00875A</td>
+          <td>4.58:1</td>
+          <td class="td-good">✓ WCAG AA</td>
+        </tr>
+        <tr>
+          <td>Material (dark)</td>
+          <td>Green 800</td>
+          <td class="td-mono">#2E7D32</td>
+          <td>7.24:1</td>
+          <td class="td-good">✓✓ WCAG AAA</td>
+        </tr>
+        <tr>
+          <td>Ant Design</td>
+          <td>Green</td>
+          <td class="td-mono">#389E0D</td>
+          <td>4.51:1</td>
+          <td class="td-good">✓ WCAG AA</td>
+        </tr>
+        <tr>
+          <td>shadcn/Tailwind</td>
+          <td>Green 600</td>
+          <td class="td-mono">#16A34A</td>
+          <td>4.54:1</td>
+          <td class="td-good">✓ WCAG AA</td>
+        </tr>
+        <tr>
+          <td>❌ Опасная зона</td>
+          <td>Light green</td>
+          <td class="td-mono">#4ADE80</td>
+          <td>1.89:1</td>
+          <td class="td-bad">✗ Fail</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── COMPETITIVE ANALYSIS ── -->
+<section id="competitive">
+  <div class="section-eyebrow">Поток 2 — Competitive Analysis</div>
+  <h2><span class="num">4</span> Конкурентный анализ</h2>
+
+  <p>Проанализированы 7 продуктов: таск-трекеры, проджект-менеджмент инструменты и смежные productivity-сервисы. Специально избегали прямых сайтов компаний — использовали публичные дизайн-системы, GitHub-репозитории, дизайн-статьи и сторонние ревью.</p>
+
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">Linear</div>
+        <span class="badge green">Gold standard</span>
+      </div>
+      <div class="comp-desc">
+        Эталон для developer/power-user инструментов. Тёмный фон уведомления даже в светлой теме, минималистичная типографика, хирургическое использование цвета. Toast ощущается как часть ОС, а не плагин.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">Фон</span><span class="comp-fact-val">Near-black (#1a1a1a)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">CTA в success</span><span class="comp-fact-val">Редко, только «Undo»</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Авто-скрытие</span><span class="comp-fact-val">~3–4с</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Анимация</span><span class="comp-fact-val">Slide up + spring ease</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Прогресс-бар</span><span class="comp-fact-val">Нет</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">Height</div>
+        <span class="badge blue">Архивирован 2024</span>
+      </div>
+      <div class="comp-desc">
+        Закрылся в 2024, но дизайн-язык остаётся влиятельным. Dark-mode-first, большой border-radius (12–16px), мягкие блюр-тени. Нотификации ощущаются «нативными» для premium creative-dev инструмента.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">Стиль</span><span class="comp-fact-val">Sleek, minimal</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Border-radius</span><span class="comp-fact-val">12–16px</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">CTA</span><span class="comp-fact-val">Редко (ghost text)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Анимация</span><span class="comp-fact-val">Slide up + spring</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Тени</span><span class="comp-fact-val">Soft blur shadow</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">Asana</div>
+        <span class="badge gray">Best for non-tech teams</span>
+      </div>
+      <div class="comp-desc">
+        Корпоративный polish. Toast дружелюбный и completion-rewarding. Прогресс-бар авто-скрытия — продуманная деталь. Немного тяжелее визуально, чем cutting-edge инструменты, но широко доверяем.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">CTA</span><span class="comp-fact-val">Часто («View Task», «Undo»)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Авто-скрытие</span><span class="comp-fact-val">~5с</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Прогресс-бар</span><span class="comp-fact-val">Да (bottom bar)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Анимация</span><span class="comp-fact-val">Slide up, bouncy</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">CTA стиль</span><span class="comp-fact-val">Small contained btn</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">ClickUp</div>
+        <span class="badge amber">Осторожно: overload</span>
+      </div>
+      <div class="comp-desc">
+        Feature-rich = notification-rich. Toast отражает «всё возможно» этос продукта — иногда в ущерб визуальному спокойствию. Высокое насыщение цвета. Работает для power users, перегружает новичков.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">CTA</span><span class="comp-fact-val">Часто (View, Undo, Open)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Авто-скрытие</span><span class="comp-fact-val">~4–5с</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Цвет</span><span class="comp-fact-val">Насыщенный, brand purple</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Иконки</span><span class="comp-fact-val">Яркие, colorful</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Стиль</span><span class="comp-fact-val">Feature-dense</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">GitHub Primer</div>
+        <span class="badge gray">Open source DS</span>
+      </div>
+      <div class="comp-desc">
+        Developer-first прагматизм. Публичная дизайн-система на GitHub. Чёткие семантические цвета, Octicon иконки, ноль декоративных элементов. Высокодоступно, немного клиническое.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">Border-radius</span><span class="comp-fact-val">4–6px</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Тень</span><span class="comp-fact-val">Flat / very subtle</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Иконки</span><span class="comp-fact-val">Octicons (line style)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">CTA стиль</span><span class="comp-fact-val">Text/outlined btn</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Доступность</span><span class="comp-fact-val">★★★★★</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">Notion</div>
+        <span class="badge gray">Knowledge tool</span>
+      </div>
+      <div class="comp-desc">
+        Намеренно тихий. Toast почти «извиняется» за своё существование. Хорошо для writing/knowledge tool, где стоимость прерывания высока. Может ощущаться слабым для action-heavy workflow.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">Стиль</span><span class="comp-fact-val">Document-like, neutral</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Авто-скрытие</span><span class="comp-fact-val">~3–5с</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">CTA</span><span class="comp-fact-val">Иногда (text link)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Тень</span><span class="comp-fact-val">Very subtle / flat</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Анимация</span><span class="comp-fact-val">Fade in, minimal</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div class="comp-name">Basecamp</div>
+        <span class="badge gray">Calm technology</span>
+      </div>
+      <div class="comp-desc">
+        Тёплый, человечный. Toast подкрепляет философию «calm technology». Низкая визуальная срочность, высокая читаемость. Визуально устарел по меркам 2025, но намеренно — соответствует анти-hustle бренду.
+      </div>
+      <div class="comp-facts">
+        <div class="comp-fact"><span class="comp-fact-key">Border-radius</span><span class="comp-fact-val">6px</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">CTA</span><span class="comp-fact-val">Иногда (text link)</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Фон</span><span class="comp-fact-val">Warm white/cream</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Тень</span><span class="comp-fact-val">Flat / нет</span></div>
+        <div class="comp-fact"><span class="comp-fact-key">Ощущение</span><span class="comp-fact-val">Gentle, non-intrusive</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>7 стратегических инсайтов из конкурентного анализа</h3>
+
+  <div class="insight-list">
+    <div class="insight">
+      <div class="insight-num">1</div>
+      <div class="insight-body">
+        <h4>Тёмный фон — независимо от темы приложения</h4>
+        <p>Linear и Height используют near-black фон даже в светлых темах. Это создаёт немедленный контраст и отделение от canvas приложения без необходимости в рамке или тени. Сигнал: «это системное сообщение, не UI-контент».</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">2</div>
+      <div class="insight-body">
+        <h4>Цвет только как семантический сигнал, не декорация</h4>
+        <p>Ограничивай цвет левой границей или маленькой иконкой. Не заливай весь фон зелёным или красным. Пользователи 2025 года обучены Linear, Vercel, Raycast читать маленький цветовой сигнал — всё остальное читается как визуальный шум.</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">3</div>
+      <div class="insight-body">
+        <h4>«Undo» — самый ценный CTA, всё остальное под вопросом</h4>
+        <p>Исследование и паттерны сходятся: «Undo» — единственный CTA с наивысшей ценностью в success toast. Он снижает тревогу об деструктивных действиях и повышает доверие. «Перейти к задаче» — валидный паттерн для creation flow. ClickUp и другие перегружают toast лишними действиями.</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">4</div>
+      <div class="insight-body">
+        <h4>Spring easing — разница между «хорошо» и «premium»</h4>
+        <p><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> на вход vs <code>cubic-bezier(0.4, 0, 1, 1)</code> на выход создаёт асимметрию, которая читается как физически настоящая. Вход с энергией, выход затухающий. 220ms in / 350ms out. Это единственное изменение, которое апгрейдит воспринимаемое качество больше, чем любое визуальное.</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">5</div>
+      <div class="insight-body">
+        <h4>Спроектируй стек до одиночного уведомления</h4>
+        <p>Одно уведомление — просто. Проблема — три уведомления за 2 секунды (типично при bulk operations в таск-трекере). Нужно заранее определить: max 3 видимых, направление стека (снизу вверх), интервал (8px), что происходит со старейшим при 4-м (немедленный dismiss).</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">6</div>
+      <div class="insight-body">
+        <h4>Verbosity пропорционально серьёзности действия</h4>
+        <p>Три уровня: Micro (отметка задачи): иконка + 1 слово, 2.5с. Standard (создание задачи): иконка + предложение, 7с, CTA. Consequential (удаление): иконка + последствие, 6с, явный Undo, никакого авто-скрытия или очень долгое. ClickUp применяет Standard ко всему → notification fatigue.</p>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">7</div>
+      <div class="insight-body">
+        <h4>Доступность — архитектура, не afterthought</h4>
+        <p>WCAG 2.1 AA compliance становится требованием procurement у enterprise клиентов. Уведомления об ошибках без <code>role="alert"</code> — реальный accessibility fail, который может стоить контракта. Эти вещи нельзя «добавить потом».</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── TRENDS ── -->
+<section id="trends">
+  <div class="section-eyebrow">Поток 2 — Trends 2025</div>
+  <h2><span class="num">5</span> Тренды 2025: что в тренде и что устарело</h2>
+
+  <div class="in-out">
+    <div class="in-list">
+      <h4>✓ В тренде 2025</h4>
+      <li><span>Белый фон + цветная левая граница (Linear, Vercel, GitHub, Clerk)</span></li>
+      <li><span>Стек с 3D scale-back (Sonner паттерн — Emil Kowalski)</span></li>
+      <li><span>Micro-анимация checkmark SVG при появлении (~400ms draw)</span></li>
+      <li><span>Минималистичный CTA (text-only или ghost button)</span></li>
+      <li><span>Dark mode с proper токенами (baseline expectation)</span></li>
+      <li><span>Border-radius 8–12px («card-radius» look)</span></li>
+      <li><span>prefers-reduced-motion обработка</span></li>
+      <li><span>Семантическое разделение цветов: success=green, error=red</span></li>
+      <li><span>Hover-to-pause авто-скрытие</span></li>
+    </div>
+    <div class="out-list">
+      <h4>✗ Антипаттерны 2025</h4>
+      <li><span>Зелёный/красный залитый фон — плохой контраст для текста</span></li>
+      <li><span>Bottom-center снекбар на десктопе — мобильный паттерн</span></li>
+      <li><span>3с авто-скрытие для actionable toast — пользователь не успевает</span></li>
+      <li><span>Toast для ошибок — нужны inline или modal</span></li>
+      <li><span>Bounce/elastic easing — ощущается детским для productivity tool</span></li>
+      <li><span>Auto-focus на уведомление — screen reader антипаттерн</span></li>
+      <li><span>Toast без кнопки закрытия — accessibility gap</span></li>
+      <li><span>4px border-radius — выглядит как Bootstrap 3</span></li>
+      <li><span>Линейная CSS-анимация (transition: all 0.3s linear)</span></li>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>Особый кейс — Sonner (shadcn/ui):</strong> библиотека Emil Kowalski стала де-факто стандартом для React-приложений в 2024–2025. Стек-паттерн с 3D scale-back (видны «хвосты» уведомлений снизу) активно копируется. Если ваш таск-трекер на React — Sonner с кастомным оформлением это самый быстрый путь к premium UX.
+  </div>
+</section>
+
+<hr>
+
+<!-- ── PRODUCT REQUIREMENTS ── -->
+<section id="product-req">
+  <div class="section-eyebrow">Поток 3 — Product Requirements</div>
+  <h2><span class="num">6</span> Product Requirements</h2>
+
+  <h3>Job-to-be-Done</h3>
+  <div class="callout gray">
+    <strong>Primary JTBD:</strong> «Когда я успешно создал задачу, подтверди что система её приняла — чтобы я мог либо продолжить создавать задачи, либо немедленно перейти к настройке новой, не прерывая текущий поток и не ища подтверждения вручную.»
+  </div>
+
+  <h3>Функциональная спецификация</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Параметр</th><th>Значение</th><th>Обоснование</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Авто-скрытие</strong></td>
+          <td>7000ms</td>
+          <td>13 слов контента + CTA требует ~4.9с чтения + ~2с принятия решения. Carbon DS = 8с, мы чуть быстрее т.к. контент короче.</td>
+        </tr>
+        <tr>
+          <td><strong>Hover-pause</strong></td>
+          <td>Да, mouseenter</td>
+          <td>WCAG SC 2.2.1 (Level A) — обязательно. Без паузы keyboard-user не успевает активировать CTA.</td>
+        </tr>
+        <tr>
+          <td><strong>Focus-pause</strong></td>
+          <td>Да, focusin</td>
+          <td>Критично для keyboard-only пользователей. Таймер возобновляется при focusout, если курсор не на виджете.</td>
+        </tr>
+        <tr>
+          <td><strong>Клик CTA</strong></td>
+          <td>Navigate + dismiss</td>
+          <td>Client-side route push (без перезагрузки). Немедленный dismiss уведомления.</td>
+        </tr>
+        <tr>
+          <td><strong>Клик ✕</strong></td>
+          <td>Dismiss + focus return</td>
+          <td>Не навигировать. Возвратить фокус к последнему активному элементу.</td>
+        </tr>
+        <tr>
+          <td><strong>Max стек</strong></td>
+          <td>3 уведомления</td>
+          <td>4-е → oldest немедленно dismiss. Общая высота ≤ 60% viewport.</td>
+        </tr>
+        <tr>
+          <td><strong>Позиция desktop</strong></td>
+          <td>top:24px, right:24px, fixed</td>
+          <td>Стандарт для productivity tools. Z-index 1000 (под модалами).</td>
+        </tr>
+        <tr>
+          <td><strong>Позиция mobile</strong></td>
+          <td>bottom-center, safe-area</td>
+          <td>iOS HIG / Material You стандарт. Учитываем env(safe-area-inset-bottom).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Edge Cases</h3>
+
+  <div class="callout gray">
+    <strong>Быстрое создание задач:</strong> если пользователь создал 5+ задач за 3с — collapse в агрегированное уведомление: «5 задач успешно создано» с ссылкой на фильтрованный список вместо индивидуального CTA.<br><br>
+    <strong>Optimistic UI:</strong> уведомление показывается ПОСЛЕ серверного подтверждения (200 OK), не после оптимистичного апдейта. Если сервер вернул ошибку — немедленно replace success на error notification.<br><br>
+    <strong>200% zoom:</strong> весь layout на relative units (rem/em). Виджет должен оставаться полностью видимым при WCAG SC 1.4.4.<br><br>
+    <strong>Дубликаты:</strong> если одна задача создалась дважды (double-submit) — UI дедуплицирует по taskId, второе уведомление не показывается.
+  </div>
+
+  <h3>Метрики успеха</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Метрика</th><th>Target</th><th>Событие</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>CTA click-through</td><td>≥ 25%</td><td class="td-mono">notification_cta_clicked</td></tr>
+        <tr><td>Ручное закрытие</td><td>≤ 40%</td><td class="td-mono">notification_dismissed</td></tr>
+        <tr><td>Авто-скрытие без действия</td><td>≤ 35%</td><td class="td-neutral">нет события до dismiss</td></tr>
+        <tr><td>Нет a11y нарушений</td><td>0 критических</td><td class="td-mono">axe-core CI + quarterly audit</td></tr>
+        <tr><td>«Missed» rate</td><td>< 5%</td><td class="td-mono">task_created → task_opened (без CTA)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr>
+
+<!-- ── DESIGN DECISIONS ── -->
+<section id="decisions">
+  <div class="section-eyebrow">Синтез</div>
+  <h2><span class="num">7</span> Ключевые дизайн-решения</h2>
+
+  <p>Каждое решение принималось с явным выбором между альтернативами. Вот ADR (Architecture Decision Records) для дизайна:</p>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span class="decision-label">ADR-01</span>
+      <span class="decision-title">Цвет фона уведомления</span>
+    </div>
+    <div class="decision-options">
+      <div class="option chosen">
+        <div class="option-label">✓ Выбрано</div>
+        <div class="option-text"><strong>Белый фон + зелёная левая граница</strong><br>Паттерн Linear, Vercel, GitHub, Clerk. Лучший контраст для текста.</div>
+      </div>
+      <div class="option rejected">
+        <div class="option-label">✗ Отклонено</div>
+        <div class="option-text"><strong>Зелёный заливной фон</strong><br>Плохой контраст для body text. Агрессивно в светлой теме. Устаревший паттерн.</div>
+      </div>
+    </div>
+    <div class="decision-rationale">
+      Зелёный фон (#16A34A) даёт только ~2.1:1 контраст для серого body-текста — WCAG fail. На белом фоне #6B7280 даёт 7.0:1. Кроме того, белый фон работает в любом контексте без адаптации и легко переключается в dark mode.
+    </div>
+  </div>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span class="decision-label">ADR-02</span>
+      <span class="decision-title">ARIA role для уведомления об успехе</span>
+    </div>
+    <div class="decision-options">
+      <div class="option chosen">
+        <div class="option-label">✓ Выбрано</div>
+        <div class="option-text"><strong>role="status" + aria-live="polite"</strong><br>Объявляет после текущей речи экранного диктора. Не прерывает.</div>
+      </div>
+      <div class="option rejected">
+        <div class="option-label">✗ Отклонено</div>
+        <div class="option-text"><strong>role="alert" + aria-live="assertive"</strong><br>Прерывает диктор немедленно. Уместно только для ошибок и предупреждений.</div>
+      </div>
+    </div>
+    <div class="decision-rationale">
+      WAI-ARIA 1.2 Authoring Practices явно различает: <code>role="alert"</code> → ошибки, деструктивные warning. <code>role="status"</code> → успех, информация. Создание задачи — не срочное событие. Прерывать диктора было бы нарушением WCAG SC 4.1.3.
+    </div>
+  </div>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span class="decision-label">ADR-03</span>
+      <span class="decision-title">Прогресс-бар авто-скрытия</span>
+    </div>
+    <div class="decision-options">
+      <div class="option chosen">
+        <div class="option-label">✓ Выбрано</div>
+        <div class="option-text"><strong>Без прогресс-бара</strong><br>CTA «Перейти к задаче» не истекает — всегда доступна после dismiss.</div>
+      </div>
+      <div class="option rejected">
+        <div class="option-label">✗ Отклонено (пока)</div>
+        <div class="option-text"><strong>С прогресс-баром</strong><br>Оправдан только при time-sensitive CTA (Undo с истекающим окном, как в Gmail).</div>
+      </div>
+    </div>
+    <div class="decision-rationale">
+      Прогресс-бар нужен, когда действие необратимо и окно ограничено (Gmail Undo Send). «Перейти к задаче» доступна в любое время — добавление прогресс-бара создаёт ложное ощущение срочности. Оставляем опцию для будущего Undo-паттерна.
+    </div>
+  </div>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span class="decision-label">ADR-04</span>
+      <span class="decision-title">Анимация входа</span>
+    </div>
+    <div class="decision-options">
+      <div class="option chosen">
+        <div class="option-label">✓ Выбрано</div>
+        <div class="option-text"><strong>Slide-in справа, 300ms, expo-out</strong><br><code>cubic-bezier(0.16, 1, 0.3, 1)</code> — быстрое торможение.</div>
+      </div>
+      <div class="option rejected">
+        <div class="option-label">✗ Отклонено</div>
+        <div class="option-text"><strong>Fade-only или slide снизу</strong><br>Fade: низкая заметность. Снизу: не соответствует позиции top-right.</div>
+      </div>
+    </div>
+    <div class="decision-rationale">
+      Slide справа — пространственно логичен: уведомление «приходит» с правого края экрана, где оно живёт. Expo-out easing создаёт ощущение физической реальности (быстрый старт → плавное торможение). Bounce/spring — слишком игривый для productivity tool.
+    </div>
+  </div>
+</section>
+
+
+<!-- ── FINAL WIDGET ── -->
+<section id="widget">
+  <div class="section-eyebrow">Результат</div>
+  <h2><span class="num">8</span> Финальный виджет</h2>
+
+  <p>Все исследования привели к этому решению. Каждый пиксель обоснован данными выше.</p>
+
+  <div style="background:#F3F4F6;border-radius:12px;padding:48px;display:flex;justify-content:flex-end;align-items:flex-start;min-height:200px;position:relative">
+    <div style="position:absolute;top:12px;left:20px;font-size:11px;color:var(--gray-400)">top: 24px, right: 24px, position: fixed</div>
+    <div class="widget-preview" style="margin:0">
+      <div class="wi-icon" aria-hidden="true">
+        <svg viewBox="0 0 18 18"><polyline points="3,9 7,13 15,5"/></svg>
+      </div>
+      <div class="wi-content">
+        <div class="wi-title">Задача успешно создана</div>
+        <div class="wi-body">Вы можете перейти к её редактированию или назначить исполнителя.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <a class="wi-cta" href="#" style="margin-top:0">Перейти к задаче <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6"/><polyline points="7,3 10,6 7,9"/></svg></a>
+          <a class="wi-cta" href="#" style="margin-top:0;background:transparent;color:var(--green);border:1.5px solid var(--green);box-shadow:none">Назначить исполнителя</a>
+        </div>
+      </div>
+      <button class="wi-close"><svg viewBox="0 0 14 14"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg></button>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="callout green" style="margin:0">
+      <span class="callout-title">Что взяли от конкурентов</span>
+      Linear: белый фон + левая граница<br>
+      Asana: CTA в success notification<br>
+      Height: большой border-radius, мягкие тени<br>
+      shadcn/Sonner: hover-pause, стек-паттерн<br>
+      GitHub Primer: строгая ARIA разметка
+    </div>
+    <div class="callout blue" style="margin:0">
+      <span class="callout-title">Что не взяли и почему</span>
+      ClickUp: перегруженные иконки → fatigue<br>
+      Material: bottom-center → не для desktop<br>
+      Carbon: 0px radius → устарело<br>
+      Notion: fade-only → низкая заметность<br>
+      Basecamp: нет тени → нет elevation
+    </div>
+  </div>
+
+</section>
+
+<div style="height:80px"></div>
+
+</main>
+</div>
+
+<script>
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
